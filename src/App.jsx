@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import ProfileList from './components/ProfileList';
+import BrowserList from './components/BrowserList';
 import ProxyImport from './components/ProxyImport';
 import FacebookAutomations from './components/FacebookAutomations';
 import Marketplace from './components/Marketplace';
@@ -24,6 +25,7 @@ import UpdateNotification from './components/UpdateNotification';
 const TABS = {
   dashboard: 'Dashboard',
   profiles: 'Perfiles',
+  browsers: 'Navegadores',
   automations: 'Automatizaciones',
   marketplace: 'Marketplace',
   messenger: 'Messenger',
@@ -155,6 +157,7 @@ export default function App() {
         </a>
         {activeTab === 'dashboard' && <Dashboard />}
         {activeTab === 'profiles' && <ProfileList tier={tier} onUpgrade={openProWhatsApp} />}
+        {activeTab === 'browsers' && <BrowserList tier={tier} onUpgrade={openProWhatsApp} />}
         {activeTab === 'automations' && <FacebookAutomations tier={tier} onUpgrade={openProWhatsApp} />}
         {activeTab === 'marketplace' && <Marketplace tier={tier} />}
         {activeTab === 'messenger' && <Messenger tier={tier} onUpgrade={openProWhatsApp} />}
