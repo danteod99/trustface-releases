@@ -197,8 +197,15 @@ async function startCallbackServers(handler, port) {
   try {
     const ipv6 = await listenOn(handler, '::1', port);
     servers.push(ipv6);
-  } catch {
-    // No bloqueante si IPv6 no esta habilitado o el puerto ya esta compartido.
+  } catch (err) {
+    // Sin IPv6 en el equipo no pasa nada: el navegador usara 127.0.0.1.
+    // Pero si otro programa ya ocupa ::1 en este puerto (p. ej. Docker o un
+    // Supabase local), el navegador le entregaria a el el token de Google y la
+    // app nunca lo recibiria. Lo tratamos como puerto ocupado.
+    if (err && err.code === 'EADDRINUSE') {
+      await Promise.all(servers.map(closeServer));
+      throw err;
+    }
   }
 
   return servers;
@@ -368,7 +375,7 @@ async function startGoogleOAuth({
   } catch (err) {
     await finish({
       error: err.code === 'EADDRINUSE'
-        ? `El puerto ${port} esta ocupado por otra app. Cierra otras instancias de TrustFace e intenta de nuevo.`
+        ? `El puerto ${port} esta ocupado por otro programa (otra ventana de TrustFace, Docker o un servidor local). Cierralo e intenta de nuevo, o entra con correo y contraseña.`
         : `No se pudo iniciar el servidor local de login: ${err.message}`,
     });
     return resultPromise;
